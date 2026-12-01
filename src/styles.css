@@ -1126,6 +1126,12 @@ footer button:hover {
 [data-reveal='stagger'] > :nth-child(6) {
     --i: 5;
 }
+[data-reveal='stagger'] > :nth-child(7) {
+    --i: 6;
+}
+[data-reveal='stagger'] > :nth-child(8) {
+    --i: 7;
+}
 
 /* Nav */
 .links button {
@@ -1806,6 +1812,418 @@ section[id] {
 
     .marqueeGroup[aria-hidden] {
         display: none;
+    }
+}
+
+/* Projects page: map + site list */
+.projectMap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    margin: 65px 0 22px;
+}
+
+.mapFrame {
+    position: relative;
+    isolation: isolate; /* keep Leaflet's high z-indexes below the fixed nav */
+    z-index: 0;
+    min-height: 560px;
+}
+
+.mapCanvas {
+    position: absolute;
+    inset: 0;
+    background: var(--bg);
+    font-family: inherit;
+}
+
+/* Dark theme: invert the light OSM tiles into a dark basemap */
+html[data-theme='dark'] .mapCanvas .leaflet-tile-pane {
+    filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9) saturate(0.6);
+}
+
+html[data-theme='dark'] .mapCanvas .leaflet-control-attribution,
+html[data-theme='dark'] .mapCanvas .leaflet-bar a {
+    background: rgba(33, 33, 33, 0.9);
+    color: var(--muted);
+    border-color: var(--line);
+}
+
+html[data-theme='dark'] .mapCanvas .leaflet-control-attribution a {
+    color: var(--text);
+}
+
+.mapFallback {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    padding: 30px;
+    text-align: center;
+    color: var(--muted);
+}
+
+/* View toggle (All sites / Odisha / Rajasthan) */
+.mapViews {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 1000;
+    display: flex;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: 0 10px 30px -18px rgba(9, 11, 16, 0.5);
+}
+
+.mapViews button {
+    border: 0;
+    background: none;
+    color: var(--text);
+    padding: 10px 14px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition:
+        background-color 0.25s,
+        color 0.25s;
+}
+
+.mapViews button + button {
+    border-left: 1px solid var(--line);
+}
+
+.mapViews button:hover {
+    color: var(--blue);
+}
+
+.mapViews button[aria-pressed='true'] {
+    background: var(--blue);
+    color: #fff;
+}
+
+/* Markers (Leaflet divIcons) */
+.mapPin {
+    display: grid;
+    place-items: center;
+}
+
+.mapPin span {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--blue);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    border: 2px solid #fff;
+    box-shadow: 0 6px 16px -6px rgba(9, 11, 16, 0.6);
+    transition:
+        transform 0.35s var(--ease),
+        background-color 0.3s;
+}
+
+/* Soft pulse ring around site markers */
+.mapPin.site span::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 50%;
+    border: 2px solid var(--blue);
+    animation: pinPulse 2.4s var(--ease) infinite;
+}
+
+@keyframes pinPulse {
+    from {
+        transform: scale(1);
+        opacity: 0.7;
+    }
+    to {
+        transform: scale(2.1);
+        opacity: 0;
+    }
+}
+
+.mapPin:hover span,
+.mapPin.active span {
+    transform: scale(1.2);
+}
+
+.mapPin.active span {
+    background: #111319;
+}
+
+.mapPin.hq span {
+    width: 20px;
+    height: 20px;
+    border-radius: 0;
+    background: var(--pink);
+    transform: rotate(45deg);
+}
+
+.mapPin.hq:hover span {
+    transform: rotate(45deg) scale(1.2);
+}
+
+.mapTip {
+    font-family: Poppins, sans-serif;
+    font-size: 12px;
+    line-height: 1.5;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 0;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 12px 30px -14px rgba(9, 11, 16, 0.55);
+}
+
+.mapTip.leaflet-tooltip-top::before {
+    border-top-color: var(--surface);
+}
+
+/* Site list */
+.siteList {
+    border-left: 1px solid var(--line);
+    padding: 34px 28px;
+    display: flex;
+    flex-direction: column;
+}
+
+.siteList h2 {
+    font-size: 11px;
+    letter-spacing: 2.3px;
+    margin: 0 0 18px;
+}
+
+.siteList ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+}
+
+.siteBtn {
+    width: 100%;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    text-align: left;
+    padding: 18px;
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--text);
+    cursor: pointer;
+    transition:
+        border-color 0.3s,
+        background-color 0.3s,
+        transform 0.35s var(--ease);
+}
+
+.siteBtn:hover {
+    border-color: var(--blue);
+    transform: translateX(4px);
+}
+
+.siteBtn.active {
+    border-color: var(--blue);
+    background: rgba(82, 112, 255, 0.08);
+}
+
+.siteNum {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid var(--blue);
+    color: var(--blue);
+    font-size: 11px;
+    font-weight: 700;
+    transition:
+        background-color 0.3s,
+        color 0.3s;
+}
+
+.siteBtn.active .siteNum,
+.siteBtn:hover .siteNum {
+    background: var(--blue);
+    color: #fff;
+}
+
+.siteText b {
+    display: block;
+    font-size: 15px;
+    margin-bottom: 4px;
+}
+
+.siteText span {
+    display: flex;
+    gap: 6px;
+    align-items: flex-start;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.siteText svg {
+    flex: none;
+    width: 13px;
+    margin-top: 2px;
+    color: var(--blue);
+}
+
+.siteHq {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: auto 0 0;
+    padding-top: 22px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.siteHq i {
+    width: 11px;
+    height: 11px;
+    background: var(--pink);
+    transform: rotate(45deg);
+}
+
+.projectCaps .checks {
+    margin: 30px 0 14px;
+}
+
+@media (max-width: 1000px) {
+    .projectMap {
+        grid-template-columns: 1fr;
+    }
+
+    .mapFrame {
+        min-height: 440px;
+    }
+
+    .siteList {
+        border-left: 0;
+        border-top: 1px solid var(--line);
+    }
+}
+
+@media (max-width: 600px) {
+    .mapFrame {
+        min-height: 360px;
+    }
+
+    .mapViews {
+        left: 12px;
+        right: auto;
+        top: auto;
+        bottom: 26px;
+    }
+
+    .mapViews button {
+        padding: 9px 11px;
+    }
+
+    .siteList {
+        padding: 26px 18px;
+    }
+
+    .projectCaps {
+        padding: 28px 22px;
+    }
+}
+
+/* Projects page: contract types */
+.contracts {
+    margin: 100px 0 80px;
+}
+
+.contractGrid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-top: 1px solid var(--line);
+    border-left: 1px solid var(--line);
+}
+
+.contractGrid li {
+    position: relative;
+    padding: 30px 26px 34px;
+    background: var(--surface);
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    transition:
+        opacity 0.6s var(--ease) calc(var(--i, 0) * 80ms),
+        translate 0.7s var(--ease) calc(var(--i, 0) * 80ms),
+        background-color 0.3s;
+}
+
+/* Blue bar that grows along the top edge on hover */
+.contractGrid li::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--blue);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.45s var(--ease);
+}
+
+.contractGrid li:hover::before {
+    transform: scaleX(1);
+}
+
+.contractNum {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--blue);
+}
+
+.contractGrid h3 {
+    font-size: 20px;
+    line-height: 1.2;
+    text-transform: uppercase;
+    margin: 36px 0 8px;
+}
+
+.contractGrid p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.65;
+    margin: 0;
+}
+
+@media (max-width: 1000px) {
+    .contractGrid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .contracts {
+        margin: 70px 0 50px;
+    }
+
+    .contractGrid {
+        grid-template-columns: 1fr;
+    }
+
+    .contractGrid h3 {
+        margin-top: 18px;
     }
 }
 

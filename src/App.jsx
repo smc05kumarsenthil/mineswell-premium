@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
     ArrowLeft,
     ArrowRight,
@@ -115,6 +115,20 @@ const serviceDetails = {
     },
 };
 
+// Projects page: contract types under the work scope (list supplied by the user).
+// [short name, full name]. The acronym expansions are the standard industry terms;
+// confirm them with the user if in doubt.
+const contracts = [
+    ['AMC', 'Annual Maintenance Contract'],
+    ['FMC', 'Full Maintenance Contract'],
+    ['On call', 'Daily chargeable basis'],
+    ['Supervisory', 'Supervisory services contract'],
+    ['Major repairs', 'Major component repair tasks'],
+    ['CPM', 'Cost Per Meter contract'],
+    ['CPH', 'Cost Per Hour contract'],
+    ['Per meter drilling', 'Drill machine deployment under per meter drilling contracts'],
+];
+
 const capabilities = [
     'Preventive maintenance',
     'Breakdown support',
@@ -125,7 +139,49 @@ const capabilities = [
 ];
 // Main nav. Entries are home-page section ids, except those in `pages`, which open a sub-page.
 const sections = ['home', 'about', 'services', 'projects', 'clients', 'contact'];
-const pages = ['about'];
+const pages = ['about', 'projects'];
+
+// Projects page: sites shown in the list and on the map.
+// Names and locations as supplied by the user. `coords` are [lat, lng] and APPROXIMATE
+// (nearest town/area); refine them with exact site coordinates when available.
+const projects = [
+    {
+        name: 'Sirajuddin',
+        site: 'Bamebari, Joda',
+        district: 'Keonjhar',
+        state: 'Odisha',
+        coords: [21.99, 85.41],
+    },
+    {
+        name: 'Gandhamardan',
+        site: 'Sukati',
+        district: 'Keonjhar',
+        state: 'Odisha',
+        coords: [21.77, 85.5],
+    },
+    {
+        name: 'Dalmia Cement (Bharat)',
+        site: 'Lanjiberna',
+        district: 'Sundargarh',
+        state: 'Odisha',
+        coords: [22.16, 84.55],
+    },
+    {
+        name: 'MP Birla',
+        site: 'Chanderia',
+        district: 'Chittorgarh',
+        state: 'Rajasthan',
+        coords: [24.86, 74.66],
+    },
+];
+// Base marker on the map (approximate: Jalda, Rourkela)
+const hq = {
+    name: 'Mineswell Services',
+    site: 'Jalda, Rourkela',
+    state: 'Odisha',
+    coords: [22.23, 84.83],
+};
+const projectStates = [...new Set(projects.map(p => p.state))];
 
 // About page
 const values = [
@@ -177,8 +233,18 @@ const mdCareer = [
 // `logo` is optional: put files in public/clients/ and use e.g. '/clients/acme.svg'.
 // Without a logo, the card shows the client's initials.
 const clients = [
-    { name: 'Apeksha Mining Engineers', sector: 'Mining', location: 'Odisha, India', logo: 'clients/apeksha-logo-updated.jpg' },
-    { name: 'Kalinga Commercial Corporation Limited', sector: 'Iron ore mining', location: 'Jharkhand, India', logo: 'clients/kcc.png' },
+    {
+        name: 'Apeksha Mining Engineers',
+        sector: 'Mining',
+        location: 'Odisha, India',
+        logo: 'clients/apeksha-logo-updated.jpg',
+    },
+    {
+        name: 'Kalinga Commercial Corporation Limited',
+        sector: 'Iron ore mining',
+        location: 'Jharkhand, India',
+        logo: 'clients/kcc.png',
+    },
 
     { name: '', sector: '', location: '', logo: null },
     // { name: 'Client Name', sector: 'Infrastructure & tunnelling', location: 'India', logo: null },
@@ -194,7 +260,7 @@ const whatsapp = waLink('Hello Mineswell Services, I would like to request suppo
 const talkToUs = waLink('Hello Mineswell Services, I would like to discuss a project.');
 
 // Sub-pages use hash routes so the browser Back button and shared links work:
-// #/services/<slug> → service detail, #/about → about page. Anything else → home.
+// #/services/<slug> → service detail, #/about, #/projects → sub-pages. Anything else → home.
 const routeFromHash = () => {
     const h = window.location.hash;
     const p = h.match(/^#\/(\w+)\/?$/);
@@ -269,7 +335,8 @@ function App() {
 
     useEffect(() => {
         const title =
-            { about: 'About Us' }[route] || (servicePage && serviceDetails[servicePage].title);
+            { about: 'About Us', projects: 'Projects' }[route] ||
+            (servicePage && serviceDetails[servicePage].title);
         document.title = title
             ? `${title} | Mineswell Services`
             : 'Mineswell Services | Engineering that keeps mining moving';
@@ -498,6 +565,77 @@ function App() {
         );
     }
 
+    if (route === 'projects') {
+        return (
+            <div className="site">
+                {header}
+                <main className="servicePage projectsPage">
+                    <button className="back" onClick={() => go('home')}>
+                        <ArrowLeft /> Home
+                    </button>
+                    <span className="kicker">Where we work</span>
+                    <h1>Projects</h1>
+                    <p className="serviceIntro">
+                        Mineswell teams supports mining and cement operations at {projects.length}{' '}
+                        sites across {projectStates.join(' and ')}, with our base in Rourkela.
+                    </p>
+
+                    <ProjectMap />
+
+                    <section className="contracts" aria-labelledby="contracts-title">
+                        <div className="sectionHead" data-reveal="up">
+                            <div>
+                                <span className="kicker">How we engage</span>
+                                <h2 id="contracts-title">
+                                    CONTRACT <span>TYPES.</span>
+                                </h2>
+                            </div>
+                            <p>
+                                Our work scope covers the following contract types, from long-term
+                                maintenance agreements to on-call support and drilling deployment.
+                            </p>
+                        </div>
+                        <ol className="contractGrid" data-reveal="stagger">
+                            {contracts.map(([t, d], i) => (
+                                <li key={t}>
+                                    <span className="contractNum">
+                                        {String(i + 1).padStart(2, '0')}
+                                    </span>
+                                    <h3>{t}</h3>
+                                    <p>{d}</p>
+                                </li>
+                            ))}
+                        </ol>
+                    </section>
+
+                    <section className="serviceDetail projectCaps" data-reveal="up">
+                        <span className="kicker">Field capability</span>
+                        <h2>
+                            EXPERTISE THAT KEEPS MINING <span>MOVING.</span>
+                        </h2>
+                        <p>
+                            From scheduled maintenance to urgent site support, our teams bring
+                            disciplined execution and a practical understanding of heavy equipment.
+                        </p>
+                        <div className="checks" data-reveal="stagger">
+                            {capabilities.map(x => (
+                                <span key={x}>
+                                    <Check aria-hidden="true" />
+                                    {x}
+                                </span>
+                            ))}
+                        </div>
+                        <a className="primary" href={talkToUs} target="_blank" rel="noreferrer">
+                            Discuss your site <ArrowUpRight />
+                        </a>
+                    </section>
+                </main>
+                <Footer />
+                {cornerArt}
+            </div>
+        );
+    }
+
     return (
         <div className="site">
             <a className="skip" href="#services">
@@ -573,7 +711,8 @@ function App() {
                                                 href={`#/services/${s.slug}`}
                                                 onClick={e => e.stopPropagation()}
                                             >
-                                                View service<span className="sr"> – {s.title}</span>{' '}
+                                                View service
+                                                <span className="sr"> – {s.title}</span>{' '}
                                                 <ArrowUpRight />
                                             </a>
                                         </div>
@@ -581,33 +720,6 @@ function App() {
                                 </div>
                             </article>
                         ))}
-                    </div>
-                </section>
-                <section id="projects" className="feature">
-                    <div className="featureContent">
-                        <div data-reveal="up">
-                            <span className="kicker">Field capability</span>
-                            <h2>
-                                EXPERTISE THAT
-                                <br />
-                                KEEPS MINING
-                                <br />
-                                <span>MOVING.</span>
-                            </h2>
-                            <p>
-                                From scheduled maintenance to urgent site support, our teams bring
-                                disciplined execution and a practical understanding of heavy
-                                equipment.
-                            </p>
-                        </div>
-                        <div className="checks" data-reveal="stagger">
-                            {capabilities.map(x => (
-                                <span key={x}>
-                                    <Check aria-hidden="true" />
-                                    {x}
-                                </span>
-                            ))}
-                        </div>
                     </div>
                 </section>
                 <section className="stats" aria-label="Our commitments" data-reveal="stagger">
@@ -753,6 +865,164 @@ function App() {
             <Footer />
             {cornerArt}
         </div>
+    );
+}
+
+// Interactive map of project sites (Leaflet + OpenStreetMap tiles).
+// Leaflet is loaded on demand so it isn't part of the home-page bundle.
+// The site list next to the map is the accessible equivalent of the markers.
+function ProjectMap() {
+    const el = useRef(null);
+    const mapRef = useRef(null); // { map, L, markers }
+    const [active, setActive] = useState(null); // index into `projects`
+    const [view, setView] = useState('all'); // 'all' or a state name
+    const [failed, setFailed] = useState(false);
+
+    const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+    const boundsFor = (L, v) => {
+        const pts = projects.filter(p => v === 'all' || p.state === v).map(p => p.coords);
+        if (v === 'all' || v === hq.state || pts.length === 0) pts.push(hq.coords);
+        return L.latLngBounds(pts);
+    };
+
+    useEffect(() => {
+        let cancelled = false;
+        let map;
+        Promise.all([import('leaflet'), import('leaflet/dist/leaflet.css')])
+            .then(([{ default: L }]) => {
+                if (cancelled || !el.current) return;
+                map = L.map(el.current, {
+                    scrollWheelZoom: false, // don't hijack page scrolling
+                    dragging: !L.Browser.mobile, // one-finger swipe scrolls the page
+                    zoomAnimation: !reduced(),
+                    attributionControl: true,
+                });
+                L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 18,
+                    attribution:
+                        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+                }).addTo(map);
+
+                const pin = (label, cls) =>
+                    L.divIcon({
+                        className: `mapPin ${cls}`,
+                        html: `<span>${label}</span>`,
+                        iconSize: [34, 34],
+                        iconAnchor: [17, 17],
+                    });
+
+                const markers = projects.map((p, i) =>
+                    L.marker(p.coords, {
+                        icon: pin(String(i + 1).padStart(2, '0'), 'site'),
+                        title: p.name,
+                        keyboard: false, // the site list handles keyboard access
+                    })
+                        .bindTooltip(`<b>${p.name}</b><br>${p.site}, ${p.state}`, {
+                            direction: 'top',
+                            offset: [0, -16],
+                            className: 'mapTip',
+                        })
+                        .on('click', () => setActive(i))
+                        .addTo(map)
+                );
+                L.marker(hq.coords, {
+                    icon: pin('', 'hq'),
+                    title: `${hq.name} base`,
+                    keyboard: false,
+                })
+                    .bindTooltip(`<b>${hq.name}</b><br>Base: ${hq.site}`, {
+                        direction: 'top',
+                        offset: [0, -14],
+                        className: 'mapTip',
+                    })
+                    .addTo(map);
+
+                map.fitBounds(boundsFor(L, 'all'), { padding: [50, 50] });
+                mapRef.current = { map, L, markers };
+            })
+            .catch(() => !cancelled && setFailed(true));
+        return () => {
+            cancelled = true;
+            map?.remove();
+            mapRef.current = null;
+        };
+    }, []);
+
+    // Highlight and zoom to the selected site
+    useEffect(() => {
+        const m = mapRef.current;
+        if (!m) return;
+        m.markers.forEach((mk, i) => mk.getElement()?.classList.toggle('active', i === active));
+        if (active === null) return;
+        const mk = m.markers[active];
+        const target = [mk.getLatLng(), 11];
+        reduced() ? m.map.setView(...target) : m.map.flyTo(...target, { duration: 1.2 });
+        mk.openTooltip();
+    }, [active]);
+
+    const showView = v => {
+        setView(v);
+        setActive(null);
+        const m = mapRef.current;
+        if (!m) return;
+        m.markers.forEach(mk => mk.closeTooltip());
+        const b = boundsFor(m.L, v);
+        const opts = { padding: [50, 50], maxZoom: 10 };
+        reduced() ? m.map.fitBounds(b, opts) : m.map.flyToBounds(b, { ...opts, duration: 1.2 });
+    };
+
+    return (
+        <section className="projectMap" aria-labelledby="sites-title" data-reveal="up">
+            <div className="mapFrame">
+                <div className="mapViews" role="group" aria-label="Map view">
+                    {['all', ...projectStates].map(v => (
+                        <button key={v} aria-pressed={view === v} onClick={() => showView(v)}>
+                            {v === 'all' ? 'All sites' : v}
+                        </button>
+                    ))}
+                </div>
+                <div
+                    ref={el}
+                    className="mapCanvas"
+                    role="region"
+                    aria-label="Map of Mineswell project sites in India"
+                />
+                {failed && (
+                    <p className="mapFallback">
+                        The map could not be loaded. All project sites are listed alongside.
+                    </p>
+                )}
+            </div>
+            <div className="siteList">
+                <h2 id="sites-title" className="kicker">
+                    Project sites
+                </h2>
+                <ol>
+                    {projects.map((p, i) => (
+                        <li key={p.name}>
+                            <button
+                                className={active === i ? 'siteBtn active' : 'siteBtn'}
+                                aria-pressed={active === i}
+                                onClick={() => setActive(active === i ? null : i)}
+                            >
+                                <span className="siteNum">{String(i + 1).padStart(2, '0')}</span>
+                                <span className="siteText">
+                                    <b>{p.name}</b>
+                                    <span>
+                                        <MapPin aria-hidden="true" />
+                                        {p.site}, {p.district}, {p.state}
+                                    </span>
+                                </span>
+                            </button>
+                        </li>
+                    ))}
+                </ol>
+                <p className="siteHq">
+                    <i aria-hidden="true" /> Mineswell base: {hq.site}, {hq.state}
+                </p>
+            </div>
+        </section>
     );
 }
 
