@@ -2227,6 +2227,308 @@ html[data-theme='dark'] .mapCanvas .leaflet-control-attribution a {
     }
 }
 
+/* Gallery page: masonry grid (CSS columns) + full-screen viewer */
+.galleryCount {
+    margin: 50px 0 18px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.galleryEmpty {
+    margin: 60px 0;
+    padding: 60px 30px;
+    text-align: center;
+    color: var(--muted);
+    border: 1px dashed var(--line);
+}
+
+.galleryGrid {
+    list-style: none;
+    margin: 0 0 22px;
+    padding: 0;
+    columns: 3;
+    column-gap: 18px;
+}
+
+.galleryGrid li {
+    break-inside: avoid;
+    margin-bottom: 18px;
+}
+
+.galleryItem {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    cursor: zoom-in;
+    /* Placeholder tone while the photo loads */
+    background:
+        linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px) 0 0 / 25% 100%,
+        var(--surface);
+    min-height: 120px;
+}
+
+.galleryItem img {
+    display: block;
+    width: 100%;
+    height: auto;
+    opacity: 0;
+    transform: scale(1.04);
+    transition:
+        opacity 0.7s var(--ease),
+        transform 0.9s var(--ease);
+}
+
+.galleryItem img.loaded {
+    opacity: 1;
+    transform: none;
+}
+
+/* Blue tint + expand icon on hover/focus */
+.galleryItem::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, rgba(49, 73, 201, 0.75), rgba(82, 112, 255, 0.15) 60%);
+    opacity: 0;
+    transition: opacity 0.45s var(--ease);
+}
+
+.galleryZoom {
+    position: absolute;
+    right: 18px;
+    bottom: 18px;
+    z-index: 1;
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--blue);
+    opacity: 0;
+    transform: translateY(10px) scale(0.85);
+    transition:
+        opacity 0.35s var(--ease),
+        transform 0.45s var(--ease);
+}
+
+.galleryZoom svg {
+    width: 18px;
+}
+
+.galleryItem:hover img.loaded,
+.galleryItem:focus-visible img.loaded {
+    transform: scale(1.05);
+}
+
+.galleryItem:hover::after,
+.galleryItem:focus-visible::after,
+.galleryItem:hover .galleryZoom,
+.galleryItem:focus-visible .galleryZoom {
+    opacity: 1;
+}
+
+.galleryItem:hover .galleryZoom,
+.galleryItem:focus-visible .galleryZoom {
+    transform: none;
+}
+
+.lightbox {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: rgba(5, 7, 10, 0.94);
+    color: #fff;
+    overflow: hidden;
+}
+
+/* Stop the page behind the viewer from scrolling */
+body:has(.lightbox[open]) {
+    overflow: hidden;
+}
+
+.lightbox::backdrop {
+    background: rgba(5, 7, 10, 0.6);
+    backdrop-filter: blur(6px);
+}
+
+.lightbox[open] {
+    animation: fadeIn 0.3s var(--ease);
+}
+
+.lightbox figure {
+    position: absolute;
+    inset: 80px 90px 40px;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+}
+
+/* Size limits use the viewport (matching the figure's insets): a % max-height
+   inside a grid cell doesn't resolve, which let large photos overflow. */
+.lightbox figure img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: calc(100vw - 180px);
+    max-height: calc(100dvh - 120px);
+    object-fit: contain;
+    box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.8);
+    pointer-events: auto;
+    animation: lightboxIn 0.45s var(--ease);
+}
+
+@keyframes lightboxIn {
+    from {
+        opacity: 0;
+        transform: scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.lightboxBar {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 80px;
+    padding: 0 24px 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+}
+
+.lightboxBar i {
+    font-style: normal;
+    color: #8e95a3;
+}
+
+.lightboxClose,
+.lightboxNav {
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+    cursor: pointer;
+    transition:
+        background-color 0.25s,
+        border-color 0.25s,
+        transform 0.3s var(--ease);
+}
+
+.lightboxClose {
+    width: 46px;
+    height: 46px;
+}
+
+.lightboxNav {
+    position: absolute;
+    top: 50%;
+    width: 54px;
+    height: 54px;
+    margin-top: -27px;
+    border-radius: 50%;
+}
+
+.lightboxNav.prev {
+    left: 22px;
+}
+
+.lightboxNav.next {
+    right: 22px;
+}
+
+.lightboxClose svg,
+.lightboxNav svg {
+    width: 22px;
+}
+
+.lightboxClose:hover,
+.lightboxNav:hover {
+    background: var(--blue);
+    border-color: var(--blue);
+}
+
+.lightboxNav.prev:hover {
+    transform: translateX(-3px);
+}
+
+.lightboxNav.next:hover {
+    transform: translateX(3px);
+}
+
+@media (max-width: 900px) {
+    .galleryGrid {
+        columns: 2;
+    }
+}
+
+@media (max-width: 600px) {
+    .galleryGrid {
+        column-gap: 10px;
+    }
+
+    .galleryGrid li {
+        margin-bottom: 10px;
+    }
+
+    .galleryZoom {
+        display: none;
+    }
+
+    .lightbox figure {
+        inset: 70px 12px 96px;
+    }
+
+    .lightbox figure img {
+        max-width: calc(100vw - 24px);
+        max-height: calc(100dvh - 166px);
+    }
+
+    .lightboxBar {
+        height: 70px;
+        padding: 0 14px 0 20px;
+    }
+
+    /* Prev/next move to the bottom on phones (swipe also works) */
+    .lightboxNav {
+        top: auto;
+        bottom: 24px;
+        margin-top: 0;
+    }
+
+    .lightboxNav.prev {
+        left: calc(50% - 64px);
+    }
+
+    .lightboxNav.next {
+        right: calc(50% - 64px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .galleryItem img {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+}
+
 /* Other services strip on service detail pages */
 .otherServices {
     display: grid;

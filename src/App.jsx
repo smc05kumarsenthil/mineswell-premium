@@ -4,12 +4,15 @@ import {
     ArrowRight,
     ArrowUpRight,
     Check,
+    ChevronLeft,
+    ChevronRight,
     Clock,
     Cog,
     Gauge,
     Pickaxe,
     Mail,
     MapPin,
+    Maximize2,
     Menu,
     MessageCircle,
     Moon,
@@ -21,6 +24,8 @@ import {
     Wrench,
     X,
 } from 'lucide-react';
+// Every image in public/gallery (built by the plugin in vite.config.js)
+import galleryPhotos from 'virtual:gallery';
 
 const services = [
     {
@@ -138,8 +143,8 @@ const capabilities = [
     'Site coordination',
 ];
 // Main nav. Entries are home-page section ids, except those in `pages`, which open a sub-page.
-const sections = ['home', 'about', 'services', 'projects', 'clients', 'contact'];
-const pages = ['about', 'projects'];
+const sections = ['home', 'about', 'services', 'projects', 'gallery', 'clients', 'contact'];
+const pages = ['about', 'projects', 'gallery'];
 
 // Projects page: sites shown in the list and on the map.
 // Names and locations as supplied by the user. `coords` are [lat, lng] and APPROXIMATE
@@ -242,7 +247,7 @@ const clients = [
     {
         name: 'Kalinga Commercial Corporation Limited',
         sector: 'Iron ore mining',
-        location: 'Jharkhand, India',
+        location: 'Odisha, India',
         logo: 'clients/kcc.png',
     },
 
@@ -335,7 +340,7 @@ function App() {
 
     useEffect(() => {
         const title =
-            { about: 'About Us', projects: 'Projects' }[route] ||
+            { about: 'About Us', projects: 'Projects', gallery: 'Gallery' }[route] ||
             (servicePage && serviceDetails[servicePage].title);
         document.title = title
             ? `${title} | Mineswell Services`
@@ -550,6 +555,38 @@ function App() {
 
                     <section className="serviceDetail" data-reveal="up">
                         <h2>Work with us.</h2>
+                        <p>
+                            Tell us about your equipment, site or service requirement. We will
+                            respond with a practical next step.
+                        </p>
+                        <a className="primary" href={talkToUs} target="_blank" rel="noreferrer">
+                            Talk to us <ArrowUpRight />
+                        </a>
+                    </section>
+                </main>
+                <Footer />
+                {cornerArt}
+            </div>
+        );
+    }
+
+    if (route === 'gallery') {
+        return (
+            <div className="site">
+                {header}
+                <main className="servicePage galleryPage">
+                    <button className="back" onClick={() => go('home')}>
+                        <ArrowLeft /> Home
+                    </button>
+                    <span className="kicker">On site</span>
+                    <h1>Gallery</h1>
+                    <p className="serviceIntro">
+                        Equipment, crews and mine sites from our field work. Select a photo to view
+                        it full size.
+                    </p>
+                    <Gallery photos={galleryPhotos} />
+                    <section className="serviceDetail" data-reveal="up">
+                        <h2>Need support on your site?</h2>
                         <p>
                             Tell us about your equipment, site or service requirement. We will
                             respond with a practical next step.
@@ -1023,6 +1060,131 @@ function ProjectMap() {
                 </p>
             </div>
         </section>
+    );
+}
+
+// Gallery page: masonry grid of `photos` plus a full-screen viewer (native <dialog>,
+// so Esc, focus trapping and focus return come for free). Arrow keys and swipe navigate.
+function Gallery({ photos }) {
+    const dialog = useRef(null);
+    const touchX = useRef(null);
+    const [index, setIndex] = useState(null); // open photo, or null
+    const n = photos.length;
+    const alt = i => `Mineswell site photo ${i + 1} of ${n}`;
+    const step = d => setIndex(i => (i + d + n) % n);
+
+    useEffect(() => {
+        const d = dialog.current;
+        if (!d) return;
+        if (index !== null && !d.open) d.showModal();
+        if (index === null && d.open) d.close();
+    }, [index]);
+
+    // Preload the neighbours so prev/next feel instant
+    useEffect(() => {
+        if (index === null || n < 2) return;
+        [1, -1].forEach(d => {
+            new Image().src = photos[(index + d + n) % n];
+        });
+    }, [index, photos, n]);
+
+    const onKey = e => {
+        if (e.key === 'ArrowRight') step(1);
+        if (e.key === 'ArrowLeft') step(-1);
+    };
+
+    if (n === 0) {
+        return (
+            <p className="galleryEmpty" data-reveal="up">
+                Photos are on their way. Check back soon.
+            </p>
+        );
+    }
+
+    return (
+        <>
+            <p className="galleryCount" aria-live="polite">
+                {n} {n === 1 ? 'photo' : 'photos'}
+            </p>
+            <ul className="galleryGrid">
+                {photos.map((src, i) => (
+                    <li key={src}>
+                        <button
+                            className="galleryItem"
+                            onClick={() => setIndex(i)}
+                            aria-label={`Open ${alt(i)}`}
+                        >
+                            <img
+                                src={src}
+                                alt=""
+                                loading="lazy"
+                                decoding="async"
+                                onLoad={e => e.currentTarget.classList.add('loaded')}
+                            />
+                            <span className="galleryZoom" aria-hidden="true">
+                                <Maximize2 />
+                            </span>
+                        </button>
+                    </li>
+                ))}
+            </ul>
+
+            <dialog
+                ref={dialog}
+                className="lightbox"
+                aria-label="Photo viewer"
+                onClose={() => setIndex(null)}
+                onKeyDown={onKey}
+                onClick={e => e.target === e.currentTarget && setIndex(null)}
+                onTouchStart={e => (touchX.current = e.touches[0].clientX)}
+                onTouchEnd={e => {
+                    if (touchX.current === null) return;
+                    const dx = e.changedTouches[0].clientX - touchX.current;
+                    if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
+                    touchX.current = null;
+                }}
+            >
+                {index !== null && (
+                    <>
+                        <figure>
+                            <img key={photos[index]} src={photos[index]} alt={alt(index)} />
+                        </figure>
+                        <div className="lightboxBar">
+                            <span>
+                                {String(index + 1).padStart(2, '0')}
+                                <i> / {String(n).padStart(2, '0')}</i>
+                            </span>
+                            <button
+                                className="lightboxClose"
+                                onClick={() => setIndex(null)}
+                                aria-label="Close viewer"
+                                autoFocus
+                            >
+                                <X />
+                            </button>
+                        </div>
+                        {n > 1 && (
+                            <>
+                                <button
+                                    className="lightboxNav prev"
+                                    onClick={() => step(-1)}
+                                    aria-label="Previous photo"
+                                >
+                                    <ChevronLeft />
+                                </button>
+                                <button
+                                    className="lightboxNav next"
+                                    onClick={() => step(1)}
+                                    aria-label="Next photo"
+                                >
+                                    <ChevronRight />
+                                </button>
+                            </>
+                        )}
+                    </>
+                )}
+            </dialog>
+        </>
     );
 }
 
