@@ -1534,8 +1534,17 @@ section[id] {
 .leaders {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 5vw;
+    column-gap: 5vw;
     align-items: start;
+}
+
+/* Subgrid lines up photo, bio and timeline rows across both profiles */
+.leader {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+    align-content: start;
 }
 
 .leader .mdPhoto {
@@ -1683,8 +1692,8 @@ section[id] {
         grid-template-columns: 1fr;
     }
 
-    .leaders {
-        gap: 80px;
+    .leader + .leader {
+        margin-top: 80px;
     }
 }
 

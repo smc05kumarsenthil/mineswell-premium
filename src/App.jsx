@@ -272,12 +272,20 @@ const leaders = [
         ],
         bio: [
             'Dasmat Majhi brings almost 22 years of experience in the service of surface drill rigs, all of it with Sandvik before joining Mineswell, working on both Down the Hole (DTH) and Top Hammer rigs.',
-            'That depth of hands-on service experience now drives the service side of Mineswell: maintenance, field support and the technical work carried out on customer sites.',
+            'At Sandvik, Dasmat progressed from service engineer to specialist, and went on to lead the technical team at site level. That depth of hands-on experience now drives the service side of Mineswell: maintenance, field support and the technical work carried out on customer sites.',
         ],
         career: [
             [
-                'Sandvik',
-                'Spent close to 22 years with Sandvik working on surface drill rigs, both Down the Hole (DTH) and Top Hammer, building deep, practical service experience.',
+                'Service engineer',
+                'Began at Sandvik as a service engineer on surface drill rigs, working hands-on with both Down the Hole (DTH) and Top Hammer equipment.',
+            ],
+            [
+                'Specialist',
+                'Moved into a specialist role, building deep technical knowledge of drill rig systems, troubleshooting and repair.',
+            ],
+            [
+                'Site technical lead',
+                "Led Sandvik's technical team at site level, keeping customer drill fleets maintained and productive.",
             ],
             [
                 'Service, Mineswell Services',
