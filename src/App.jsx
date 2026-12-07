@@ -178,6 +178,16 @@ const projects = [
         state: 'Rajasthan',
         coords: [24.86, 74.66],
     },
+    // Closed project. The district and coords are approximate (Rowghat iron ore area).
+    {
+        name: 'KCCL',
+        site: 'Rowghat',
+        district: 'Narayanpur',
+        state: 'Chhattisgarh',
+        type: 'Iron ore',
+        status: 'completed',
+        coords: [20.05, 81.3],
+    },
 ];
 // Base marker on the map (approximate: Jalda, Rourkela)
 const hq = {
@@ -187,6 +197,13 @@ const hq = {
     coords: [22.23, 84.83],
 };
 const projectStates = [...new Set(projects.map(p => p.state))];
+const isCompleted = p => p.status === 'completed';
+const currentProjects = projects.filter(p => !isCompleted(p));
+const completedProjects = projects.filter(isCompleted);
+// 'A', 'A and B', 'A, B and C'
+const listJoin = xs =>
+    xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`;
+const statesOf = ps => listJoin([...new Set(ps.map(p => p.state))]);
 
 // About page
 const values = [
@@ -207,31 +224,67 @@ const values = [
     ],
 ];
 
-// Managing Director profile.
-// `photo` is optional: put a file in public/team/ and use e.g. '/team/sumeet-kumar.jpg'.
-const md = { name: 'Sumeet Kumar', role: 'Managing Director', photo: '/sumeet-kumar.jpeg' };
-const mdHighlights = [
-    ['~20', 'Years of experience'],
-    ['Service', 'Team leadership'],
-    ['Sales', 'Business development'],
-];
-const mdCareer = [
-    [
-        'Technical support',
-        'Started in a hands-on technical support role, building a sound, practical understanding of surface drilling equipment in the field.',
-    ],
-    [
-        'Service management',
-        'Held management roles at Sandvik and Revathi Equipment India Limited, leading service teams responsible for drilling equipment maintenance and support.',
-    ],
-    [
-        'Business development',
-        'Worked closely with sales teams on business development, connecting customer needs with the right service and equipment solutions.',
-    ],
-    [
-        'Managing Director, Mineswell Services',
-        'Today leads Mineswell, bringing field experience and management discipline to every customer site.',
-    ],
+// Leadership profiles, shown side by side on the About page.
+// `photo` is optional: without it, the profile shows initials.
+const leaders = [
+    {
+        id: 'sumeet',
+        name: 'Sumeet Kumar',
+        focus: 'Sales & Business Development',
+        photo: '/sumeet-kumar.jpeg',
+        highlights: [
+            ['~24', 'Years of experience'],
+            ['Sales', 'Business development'],
+            ['Service', 'Team leadership'],
+        ],
+        bio: [
+            'Sumeet Kumar brings close to 24 years of experience in the maintenance and service of surface drilling equipment. He began his career in a technical support role, building a sound, hands-on understanding of drill systems in the field.',
+            'He went on to hold management roles at Sandvik and Revathi Equipment India Limited, leading service teams and working alongside sales teams on business development. At Mineswell he leads the sales side, connecting customer needs with the right service solutions.',
+        ],
+        career: [
+            [
+                'Technical support',
+                'Started in a hands-on technical support role, building a practical understanding of surface drilling equipment in the field.',
+            ],
+            [
+                'Service management',
+                'Held management roles at Sandvik and Revathi Equipment India Limited, leading service teams responsible for drilling equipment maintenance and support.',
+            ],
+            [
+                'Business development',
+                'Worked closely with sales teams on business development, connecting customer needs with the right service and equipment solutions.',
+            ],
+            [
+                'Sales, Mineswell Services',
+                'Leads sales and business development at Mineswell, building long-term relationships with customers and sites.',
+            ],
+        ],
+    },
+    {
+        id: 'dasmat',
+        name: 'Dasmat Majhi',
+        focus: 'Service & Field Operations',
+        photo: '/dasmat-majhi.jpeg',
+        highlights: [
+            ['~22', 'Years of experience'],
+            ['Sandvik', 'Career background'],
+            ['Service', 'Field operations'],
+        ],
+        bio: [
+            'Dasmat Majhi brings almost 22 years of experience in the service of surface drill rigs, all of it with Sandvik before joining Mineswell, working on both Down the Hole (DTH) and Top Hammer rigs.',
+            'That depth of hands-on service experience now drives the service side of Mineswell: maintenance, field support and the technical work carried out on customer sites.',
+        ],
+        career: [
+            [
+                'Sandvik',
+                'Spent close to 22 years with Sandvik working on surface drill rigs, both Down the Hole (DTH) and Top Hammer, building deep, practical service experience.',
+            ],
+            [
+                'Service, Mineswell Services',
+                'Leads service at Mineswell, keeping customer equipment maintained, supported and running.',
+            ],
+        ],
+    },
 ];
 
 // TEMPLATE DATA: replace with real clients before going live.
@@ -250,8 +303,13 @@ const clients = [
         location: 'Odisha, India',
         logo: 'clients/kcc.png',
     },
-
-    { name: '', sector: '', location: '', logo: null },
+    {
+        name: 'TMC',
+        sector: 'Iron ore mining',
+        location: 'Chhattisgarh, India',
+        logo: 'clients/tmc.png',
+    },
+    // { name: '', sector: '', location: '', logo: null },
     // { name: 'Client Name', sector: 'Infrastructure & tunnelling', location: 'India', logo: null },
 ];
 // Contact details
@@ -505,51 +563,52 @@ function App() {
                         ))}
                     </div>
 
-                    <section className="mdProfile" aria-labelledby="md-name">
-                        <div className="mdAside" data-reveal="up">
-                            <div className="mdPhoto">
-                                {md.photo ? (
-                                    <img src={md.photo} alt={md.name} />
-                                ) : (
-                                    <span aria-hidden="true">{initials(md.name)}</span>
-                                )}
-                            </div>
-                            <div className="mdStats">
-                                {mdHighlights.map(([v, l]) => (
-                                    <div key={l}>
-                                        <strong>{v}</strong>
-                                        <span>{l}</span>
-                                    </div>
-                                ))}
-                            </div>
+                    <section className="mdProfile" aria-labelledby="leadership-title">
+                        <div className="leadersHead" data-reveal="up">
+                            <span className="kicker">Leadership</span>
+                            <h2 id="leadership-title">Sales and service, led from the field.</h2>
                         </div>
-                        <div className="mdBody">
-                            <div data-reveal="up">
-                                <span className="kicker">Leadership</span>
-                                <h2 id="md-name">{md.name}</h2>
-                                <p className="mdRole">{md.role}</p>
-                                <p>
-                                    {md.name} brings close to 20 years of experience in the
-                                    maintenance and service of surface drilling equipment. He began
-                                    his career in a technical support role, building a sound,
-                                    hands-on understanding of drill systems in the field.
-                                </p>
-                                <p>
-                                    He went on to hold management roles at Sandvik and Revathi
-                                    Equipment India Limited, leading service teams and working
-                                    alongside sales teams on business development. That mix of field
-                                    engineering, team leadership and customer focus shapes how
-                                    Mineswell works today.
-                                </p>
-                            </div>
-                            <ol className="timeline" data-reveal="stagger">
-                                {mdCareer.map(([t, d]) => (
-                                    <li key={t}>
-                                        <h3>{t}</h3>
-                                        <p>{d}</p>
-                                    </li>
-                                ))}
-                            </ol>
+                        <div className="leaders">
+                            {leaders.map(p => (
+                                <article
+                                    key={p.id}
+                                    className="leader"
+                                    aria-labelledby={`${p.id}-name`}
+                                >
+                                    <div data-reveal="up">
+                                        <div className="mdPhoto">
+                                            {p.photo ? (
+                                                <img src={p.photo} alt={p.name} />
+                                            ) : (
+                                                <span aria-hidden="true">{initials(p.name)}</span>
+                                            )}
+                                        </div>
+                                        <div className="mdStats">
+                                            {p.highlights.map(([v, l]) => (
+                                                <div key={l}>
+                                                    <strong>{v}</strong>
+                                                    <span>{l}</span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                    <div className="mdBody" data-reveal="up">
+                                        <h3 id={`${p.id}-name`}>{p.name}</h3>
+                                        <p className="mdRole">{p.focus}</p>
+                                        {p.bio.map(b => (
+                                            <p key={b}>{b}</p>
+                                        ))}
+                                    </div>
+                                    <ol className="timeline" data-reveal="stagger">
+                                        {p.career.map(([t, d]) => (
+                                            <li key={t}>
+                                                <h4>{t}</h4>
+                                                <p>{d}</p>
+                                            </li>
+                                        ))}
+                                    </ol>
+                                </article>
+                            ))}
                         </div>
                     </section>
 
@@ -613,8 +672,11 @@ function App() {
                     <span className="kicker">Where we work</span>
                     <h1>Projects</h1>
                     <p className="serviceIntro">
-                        Mineswell teams supports mining and cement operations at {projects.length}{' '}
-                        sites across {projectStates.join(' and ')}, with our base in Rourkela.
+                        Mineswell teams support mining and cement operations at{' '}
+                        {currentProjects.length} sites across {statesOf(currentProjects)}, with our
+                        base in Rourkela.
+                        {completedProjects.length > 0 &&
+                            ` Completed projects include work in ${statesOf(completedProjects)}.`}
                     </p>
 
                     <ProjectMap />
@@ -951,15 +1013,23 @@ function ProjectMap() {
 
                 const markers = projects.map((p, i) =>
                     L.marker(p.coords, {
-                        icon: pin(String(i + 1).padStart(2, '0'), 'site'),
+                        icon: pin(
+                            String(i + 1).padStart(2, '0'),
+                            isCompleted(p) ? 'site completed' : 'site'
+                        ),
                         title: p.name,
                         keyboard: false, // the site list handles keyboard access
                     })
-                        .bindTooltip(`<b>${p.name}</b><br>${p.site}, ${p.state}`, {
-                            direction: 'top',
-                            offset: [0, -16],
-                            className: 'mapTip',
-                        })
+                        .bindTooltip(
+                            `<b>${p.name}</b>${isCompleted(p) ? ' · Completed' : ''}<br>${
+                                p.type ? `${p.type} · ` : ''
+                            }${p.site}, ${p.state}`,
+                            {
+                                direction: 'top',
+                                offset: [0, -16],
+                                className: 'mapTip',
+                            }
+                        )
                         .on('click', () => setActive(i))
                         .addTo(map)
                 );
@@ -1045,10 +1115,14 @@ function ProjectMap() {
                             >
                                 <span className="siteNum">{String(i + 1).padStart(2, '0')}</span>
                                 <span className="siteText">
-                                    <b>{p.name}</b>
+                                    <b>
+                                        {p.name}
+                                        {isCompleted(p) && <em className="siteTag">Completed</em>}
+                                    </b>
                                     <span>
                                         <MapPin aria-hidden="true" />
                                         {p.site}, {p.district}, {p.state}
+                                        {p.type && ` · ${p.type}`}
                                     </span>
                                 </span>
                             </button>

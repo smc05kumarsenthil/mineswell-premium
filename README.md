@@ -74,7 +74,7 @@ All content is in [src/App.jsx](src/App.jsx):
 | Service detail page text        | `serviceDetails` object (keyed by slug) |
 | "Field capability" checklist    | `capabilities` array            |
 | About page values (`#/about`)   | `values` array                  |
-| Managing Director profile       | `md` (name, role, optional `photo` in `public/team/`), `mdHighlights`, `mdCareer` |
+| Leadership profiles (About)     | `leaders` array (name, focus, optional `photo`, highlights, bio, career) |
 | Clients strip (home page)       | `clients` array (name, sector, location, optional `logo` in `public/clients/`) |
 | Nav sections                    | `sections` array                |
 | WhatsApp "Request support" link | `whatsapp` constant             |
